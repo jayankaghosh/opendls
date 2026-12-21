@@ -13,10 +13,13 @@
   --text: rgba(255, 255, 255, 0.96);
   --text-dim: rgba(255, 255, 255, 0.58);
   --text-faint: rgba(255, 255, 255, 0.38);
-  --radius: 22px;
-  --radius-sm: 14px;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-  --blur: 32px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
+  --blur: 18px;
+  /* Opaque card surface so cards need no (expensive) per-card backdrop blur. */
+  --card: rgba(23, 25, 38, 0.82);
+  --card-hover: rgba(32, 35, 52, 0.9);
 
   /* Theme defaults (Aqua). Overridden by [data-theme] blocks below. */
   --accent: #4f9cff;
@@ -91,103 +94,70 @@ body {
 }
 
 /* ---- Layered background --------------------------------------------------
-   bg (SVG fallback) → bg-photo (per-folder .bg.*) → aurora glow → frost scrim.
-   Everything is heavily blurred + dimmed so the whole app looks like it sits
-   behind a single frosted-glass sheet. The slight scale hides blurred edges. */
+   bg (SVG fallback) → bg-photo (per-folder .bg.*) → frost scrim. A static,
+   lightly blurred backdrop: just enough to read as frosted glass, with no
+   animation and no promoted layers, so weak devices stay smooth. */
 .bg,
 .bg-photo {
   position: fixed;
-  inset: -4%;
+  inset: -3%;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  transform: scale(1.08);
-  will-change: filter;
+  transform: scale(1.06);
 }
-/* Built-in abstract image — themed via hue-rotate, used when no .bg.* exists. */
+/* Built-in abstract image, themed via hue-rotate, used when no .bg.* exists. */
 .bg {
   z-index: -4;
   background-color: var(--bg-0);
   background-image: url('/bg.svg');
-  filter: hue-rotate(var(--bg-hue)) saturate(var(--bg-sat)) blur(5px);
+  filter: hue-rotate(var(--bg-hue)) saturate(var(--bg-sat)) blur(3px);
   transition: filter 0.6s ease;
 }
 /* Per-folder photo. Transparent (showing .bg) when the request 404s. */
 .bg-photo {
   z-index: -3;
-  filter: blur(8px) saturate(1.12) brightness(0.96);
+  filter: blur(6px) saturate(1.08) brightness(0.9);
   transition: background-image 0.4s ease;
 }
 
-/* ---- Animated aurora (theme-accent glows over the image) ------------ */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-}
-
-/* ---- Frost scrim — milky veil that unifies the frosted look --------- */
+/* ---- Frost scrim: a calm veil that darkens the backdrop behind content. */
 .bg-scrim {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 30%, rgba(20, 22, 40, 0.22), rgba(6, 6, 14, 0.48));
+  background: radial-gradient(circle at 50% 24%, rgba(10, 12, 24, 0.5), rgba(4, 4, 10, 0.72));
 }
-.aurora::before,
-.aurora::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.5;
-  will-change: transform;
+
+/* ---- Lightweight entrance animations (replace framer-motion) -------- */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
-.aurora::before {
-  width: 55vw;
-  height: 55vw;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-  top: -10vw;
-  left: -8vw;
-  animation: drift1 22s ease-in-out infinite;
-}
-.aurora::after {
-  width: 45vw;
-  height: 45vw;
-  background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
-  bottom: -12vw;
-  right: -6vw;
-  animation: drift2 26s ease-in-out infinite;
-}
-@keyframes drift1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(12vw, 8vh) scale(1.18); }
-}
-@keyframes drift2 {
-  0%, 100% { transform: translate(0, 0) scale(1.1); }
-  50% { transform: translate(-10vw, -6vh) scale(0.9); }
-}
+.pop-in { animation: pop-in 0.16s ease-out; }
+.modal-backdrop, .viewer-backdrop { animation: fade-in 0.16s ease-out; }
+.dropdown-panel { animation: pop-in 0.14s ease-out; }
 
 /* ---- Generic glass surface ------------------------------------------ */
 .glass {
   position: relative;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 60%);
-  backdrop-filter: blur(var(--blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(185%);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035) 60%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-/* Glossy top highlight — the light streak that makes a pane read as glass. */
+/* Subtle top highlight so a pane still reads as glass, without the gloss. */
 .glass::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 32%);
-  opacity: 0.7;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 28%);
+  opacity: 0.6;
 }
 
 /* ---- Toolbar (sort / theme / logout) -------------------------------- */
@@ -504,6 +474,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 16px;
+  animation: fade-in 0.2s ease-out;
 }
 
 /* ---- File / folder card --------------------------------------------- */
@@ -518,14 +489,23 @@ body {
   -webkit-touch-callout: none;
   touch-action: manipulation;
   color: var(--text);
-  background: var(--glass);
-  backdrop-filter: blur(var(--blur)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
+  background: var(--card);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    background: var(--card-hover);
+    border-color: var(--glass-border-strong);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  }
+}
+.card:active { transform: translateY(-1px) scale(0.99); }
 .card .thumb {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -996,6 +976,134 @@ input:focus {
   width: 100%;
   justify-content: center;
   text-decoration: none;
+}
+
+/* ---- Quick Share (P2P) page ----------------------------------------- */
+.share-wrap {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.share-card {
+  width: min(460px, 94vw);
+  padding: 28px 26px;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.share-head { text-align: center; }
+.share-head .logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  margin: 0 auto 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.share-head h1 { font-size: 22px; }
+.share-head p { color: var(--text-dim); font-size: 13.5px; margin-top: 6px; }
+.share-topline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.share-topline h1 { font-size: 19px; }
+.share-sub { color: var(--text-dim); font-size: 14px; }
+.share-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.share-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.share-choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--glass-border-strong);
+  background: var(--card-hover);
+}
+.share-choice strong { font-size: 16px; }
+.share-choice span { font-size: 12px; color: var(--text-faint); }
+.share-choice svg { color: var(--accent-2); margin-bottom: 4px; }
+.peer-list { display: flex; flex-direction: column; gap: 8px; }
+.peer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.peer:hover { border-color: var(--glass-border-strong); background: var(--card-hover); }
+.peer-name { flex: 1; font-weight: 600; }
+.peer-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent-2);
+}
+.share-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 0;
+  color: var(--text-dim);
+}
+.xfer-list { display: flex; flex-direction: column; gap: 12px; }
+.xfer {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.22);
+}
+.xfer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+.xfer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xfer-pct { flex-shrink: 0; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.2s ease;
+}
+.xfer-save { margin-top: 10px; width: 100%; justify-content: center; text-decoration: none; }
+.share-status {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
 }
 
 /* ---- Mobile tweaks --------------------------------------------------- */

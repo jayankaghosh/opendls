@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { FILTER_GROUPS } from '../format.js';
 
 // Toggleable type filters. `active` is a Set of group keys; empty Set = show all.
@@ -19,14 +18,13 @@ export default function FilterBar({ counts, active, onToggle, onClear }) {
       {groups.map((g) => {
         const on = active.has(g.key);
         return (
-          <motion.button
+          <button
             key={g.key}
             className={`chip ${on ? 'on' : ''}`}
             onClick={() => onToggle(g.key)}
-            whileTap={{ scale: 0.94 }}
           >
             {g.label} <span className="chip-count">{counts[g.key]}</span>
-          </motion.button>
+          </button>
         );
       })}
     </div>

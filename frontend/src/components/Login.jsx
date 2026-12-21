@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { api } from '../api.js';
 import { Icon } from '../icons.jsx';
 
@@ -24,21 +23,10 @@ export default function Login({ onSuccess }) {
 
   return (
     <div className="login-wrap">
-      <motion.form
-        className="login-card glass"
-        onSubmit={submit}
-        initial={{ opacity: 0, y: 24, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      >
-        <motion.div
-          className="logo-lg"
-          initial={{ rotate: -12, scale: 0.8 }}
-          animate={{ rotate: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 14, delay: 0.1 }}
-        >
+      <form className="login-card glass pop-in" onSubmit={submit}>
+        <div className="logo-lg">
           <Icon.Logo size={30} />
-        </motion.div>
+        </div>
         <h1>OpenDLS</h1>
         <p>Your home media, on every screen.</p>
         <div className="field">
@@ -54,7 +42,7 @@ export default function Login({ onSuccess }) {
           </button>
         </div>
         <div className="error-text">{error}</div>
-      </motion.form>
+      </form>
     </div>
   );
 }

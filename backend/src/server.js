@@ -9,6 +9,7 @@ import cors from 'cors';
 import { config } from './config.js';
 import { login, logout, session, requireAuth } from './auth.js';
 import { router as api } from './routes.js';
+import { router as p2p } from './p2p.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -29,6 +30,9 @@ app.use(
 app.post('/api/login', login);
 app.post('/api/logout', logout);
 app.get('/api/session', session);
+
+// --- P2P sharing lobby (open, no login) ---
+app.use('/p2p', p2p);
 
 // --- Everything else requires a valid session ---
 app.use('/api', requireAuth, api);
