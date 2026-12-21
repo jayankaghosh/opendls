@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -76,20 +75,13 @@ function VideoPlayer({ entry }) {
       >
         Your browser cannot play this video format.
       </video>
-      <AnimatePresence>
-        {resumedAt != null && (
-          <motion.div
-            className="resume-pill glass"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 14 }}
-          >
-            <Icon.Replay size={16} />
-            <span>Resumed from {formatClock(resumedAt)}</span>
-            <button onClick={startOver}>Start over</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {resumedAt != null && (
+        <div className="resume-pill glass pop-in">
+          <Icon.Replay size={16} />
+          <span>Resumed from {formatClock(resumedAt)}</span>
+          <button onClick={startOver}>Start over</button>
+        </div>
+      )}
     </>
   );
 }
@@ -158,16 +150,7 @@ function TextViewer({ entry }) {
 function Stage({ entry }) {
   switch (entry.category) {
     case 'image':
-      return (
-        <motion.img
-          key={entry.path}
-          src={fileUrl(entry.path)}
-          alt={entry.name}
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-        />
-      );
+      return <img key={entry.path} src={fileUrl(entry.path)} alt={entry.name} />;
     case 'video':
       return <VideoPlayer entry={entry} />;
     case 'audio':
@@ -195,12 +178,7 @@ function Stage({ entry }) {
         ['MIME', entry.mime || 'application/octet-stream'],
       ];
       return (
-        <motion.div
-          className="details-card glass"
-          initial={{ opacity: 0, scale: 0.96, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-        >
+        <div className="details-card glass pop-in">
           <div className="details-icon">
             {ext ? <Icon.ExtBadge ext={ext} size={72} /> : <Icon.File size={64} />}
           </div>
@@ -219,7 +197,7 @@ function Stage({ entry }) {
           <a className="btn details-download" href={downloadUrl(entry.path)}>
             <Icon.Download size={18} /> Download
           </a>
-        </motion.div>
+        </div>
       );
     }
   }
@@ -263,15 +241,10 @@ export default function Viewer({ items = [], index = null, onIndexChange, onClos
 
   const fileLink = entry ? `${origin || window.location.origin}${fileUrl(entry.path)}` : '';
 
+  if (!entry) return null;
   return (
-    <AnimatePresence>
-      {entry && (
-        <motion.div
+        <div
           className="viewer-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
           <div className="viewer-bar glass" style={{ margin: 12, borderRadius: 18 }}>
@@ -313,17 +286,14 @@ export default function Viewer({ items = [], index = null, onIndexChange, onClos
             </button>
           )}
 
-          <motion.div
+          <div
             key={entry.path}
             ref={stageRef}
             className="viewer-stage"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.26 }}
             onClick={(e) => e.target === e.currentTarget && onClose()}
           >
             <Stage entry={entry} />
-          </motion.div>
+          </div>
 
           <QrModal
             open={qrOpen}
@@ -332,8 +302,6 @@ export default function Viewer({ items = [], index = null, onIndexChange, onClos
             subtitle={entry.name}
             onClose={() => setQrOpen(false)}
           />
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
   );
 }

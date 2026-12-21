@@ -119,6 +119,14 @@ export const Icon = {
       <path d="m5 12 5 5 9-10" />
     </svg>
   ),
+  Share: (p) => (
+    <svg width={p.size || 20} height={p.size || 20} viewBox="0 0 24 24" {...base} {...p}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+    </svg>
+  ),
   Logout: (p) => (
     <svg width={p.size || 20} height={p.size || 20} viewBox="0 0 24 24" {...base} {...p}>
       <path d="M15 12H4m0 0 4-4m-4 4 4 4M9 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9" />

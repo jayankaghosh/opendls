@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { downloadUrl } from '../api.js';
 import { Icon } from '../icons.jsx';
 import { formatSize, formatDate, extOf, parentDir, badgeFor } from '../format.js';
@@ -32,24 +31,13 @@ export default function DetailsModal({ entry, onClose }) {
       ].filter(Boolean)
     : [];
 
+  if (!entry) return null;
   return (
-    <AnimatePresence>
-      {entry && (
-        <motion.div
-          className="modal-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={(e) => e.target === e.currentTarget && onClose()}
-        >
-          <motion.div
-            className="details-card glass"
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-          >
+    <div
+      className="modal-backdrop"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+          <div className="details-card glass pop-in">
             <button className="icon-btn details-close" onClick={onClose} aria-label="Close">
               <Icon.Close size={18} />
             </button>
@@ -78,9 +66,7 @@ export default function DetailsModal({ entry, onClose }) {
                 <Icon.Download size={18} /> Download
               </a>
             )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 }

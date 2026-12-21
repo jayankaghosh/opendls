@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { api } from './api.js';
 import { Icon } from './icons.jsx';
 import { groupFor, parentDir, isViewable } from './format.js';
@@ -12,6 +11,7 @@ import DetailsModal from './components/DetailsModal.jsx';
 import QrModal from './components/QrModal.jsx';
 import ThemeMenu from './components/ThemeMenu.jsx';
 import SortMenu, { sortEntries } from './components/SortMenu.jsx';
+import SharePage from './components/SharePage.jsx';
 
 // Current folder is kept in the URL (?path=…) so refresh and Back/Forward work.
 function pathFromUrl() {
@@ -349,6 +349,9 @@ function Browser({ onLogout, theme, onThemeChange, onDirChange, origin }) {
           >
             <Icon.Qr />
           </button>
+          <a className="icon-btn" href="/share" title="Quick Share (device to device)" aria-label="Quick Share">
+            <Icon.Share />
+          </a>
           <SortMenu sort={sort} onChange={setSort} />
           <ThemeMenu theme={theme} onChange={onThemeChange} />
           <button className="icon-btn" onClick={onLogout} title="Sign out" aria-label="Sign out">
@@ -411,7 +414,7 @@ function Browser({ onLogout, theme, onThemeChange, onDirChange, origin }) {
             </div>
           </div>
         ) : (
-          <motion.div className="grid" layout ref={gridRef}>
+          <div className="grid" ref={gridRef}>
             {shown.map((entry, i) => (
               <FileCard
                 key={entry.path}
@@ -423,7 +426,7 @@ function Browser({ onLogout, theme, onThemeChange, onDirChange, origin }) {
                 subtitle={searchActive ? parentDir(entry.path) : undefined}
               />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
 
@@ -447,6 +450,9 @@ function Browser({ onLogout, theme, onThemeChange, onDirChange, origin }) {
 }
 
 export default function App() {
+  // Open, no-login sharing lobby lives at /share.
+  if (window.location.pathname.replace(/\/+$/, '') === '/share') return <SharePage />;
+
   const [auth, setAuth] = useState(null); // null = checking, bool = known
   const [theme, setThemeState] = useState(() => loadTheme());
   const [bgDir, setBgDir] = useState(''); // folder whose .bg.* image to show
@@ -491,7 +497,6 @@ export default function App() {
     <>
       <div className="bg" />
       <div className="bg-photo" style={photoStyle} />
-      <div className="aurora" />
       <div className="bg-scrim" />
       {auth === null ? (
         <div className="center-state" style={{ height: '100vh' }}>

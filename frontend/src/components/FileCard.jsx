@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { thumbUrl } from '../api.js';
 import { glyphFor, Icon } from '../icons.jsx';
 import { formatSize, badgeFor, extOf } from '../format.js';
@@ -26,17 +25,7 @@ export default function FileCard({ entry, index, onOpen, onDetails, subtitle, fo
   }, [focused]);
 
   return (
-    <motion.button
-      ref={ref}
-      className={`card ${focused ? 'focused' : ''}`}
-      {...press}
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, delay: Math.min(index * 0.018, 0.4), ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -4, scale: 1.025 }}
-      whileTap={{ scale: 0.97 }}
-    >
+    <button ref={ref} className={`card ${focused ? 'focused' : ''}`} {...press}>
       <div className="thumb">
         {thumbOk ? (
           <img
@@ -76,6 +65,6 @@ export default function FileCard({ entry, index, onOpen, onDetails, subtitle, fo
           )}
         </div>
       </div>
-    </motion.button>
+    </button>
   );
 }
